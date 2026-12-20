@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>@ViewData["Title"] — DocsWiki</title>
+  <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+@{
+  var authed = User.Identity?.IsAuthenticated == true;
+  var role = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Editor") ? "Editor" : "Reader";
+}
+<header class="top">
+  <a class="brand" href="/">DocsWiki</a>
+  @if (authed)
+  {
+    <form method="get" asp-page="/Search" class="top-search">
+      <input type="search" name="q" maxlength="200" placeholder="Поиск по всем проектам…" value="@ViewData["Q"]" />
+    </form>
+  }
+  <span class="spacer"></span>
+  @if (authed)
+  {
+    <span class="user">@(User.Identity?.Name) (@Util.RoleName(role))</span>
+    <form method="post" asp-page="/Account/Logout" class="inline"><button class="link">Выйти</button></form>
+  }
+</header>
+<div class="shell @(authed ? "with-side" : "")">
+  @if (authed)
+  {
+    <aside class="side">@await Component.InvokeAsync("Sidebar", new { projectId = ViewData["ProjectId"] as int?, articleId = ViewData["ArticleId"] as int? })</aside>
+  }
+  <main>
+    @if (ViewData["Crumbs"] is List<Crumb> crumbs && crumbs.Count > 0)
+    {
+      <nav class="crumbs">
+        @for (var i = 0; i < crumbs.Count; i++)
+        {
+          if (i > 0) { <span class="sep">/</span> }
+          if (crumbs[i].Url != null) { <a href="@crumbs[i].Url">@crumbs[i].Text</a> } else { <span>@crumbs[i].Text</span> }
+        }
+      </nav>
+    }
+    @RenderBody()
+  </main>
+</div>
+<script src="~/js/site.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

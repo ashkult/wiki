@@ -1,0 +1,41 @@
+@page
+@model DocsWiki.Pages.SearchModel
+@{
+  ViewData["Title"] = "Поиск";
+  ViewData["Crumbs"] = new List<Crumb> { new("Проекты", "/"), new("Поиск", null) };
+}
+<h1>Поиск по всем проектам</h1>
+<form method="get" class="search">
+  <input type="search" name="q" maxlength="200" value="@Model.Q" placeholder="Заголовок или текст статьи" />
+  <button type="submit">Найти</button>
+</form>
+@if (string.IsNullOrWhiteSpace(Model.Q))
+{
+  <p class="muted">Введите запрос.</p>
+}
+else if (Model.Total == 0)
+{
+  <p class="muted">По запросу «@Model.Q» ничего не найдено.</p>
+}
+else
+{
+  <table>
+    <tr><th>Статья</th><th>Проект</th><th>Изменена</th></tr>
+    @foreach (var a in Model.Items)
+    {
+      <tr>
+        <td><a href="/articles/@a.Id">@a.Title</a></td>
+        <td><a href="/Projects/Details/@a.ProjectId">@a.ProjectName</a></td>
+        <td>@Util.Fmt(a.UpdatedAt)</td>
+      </tr>
+    }
+  </table>
+  <div class="pager">
+    @for (var i = 1; i <= Model.Pages; i++)
+    {
+      if (i == Model.P) { <span class="cur">@i</span> }
+      else { <a href="@Url.Page("/Search", new { q = Model.Q, p = i })">@i</a> }
+    }
+  </div>
+  <p class="muted">Найдено: @Model.Total</p>
+}

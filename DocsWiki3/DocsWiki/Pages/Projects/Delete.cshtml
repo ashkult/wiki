@@ -1,0 +1,11 @@
+@page "{id:int}"
+@model DocsWiki.Pages.Projects.DeleteModel
+@{ ViewData["Title"] = "Удаление проекта"; }
+<div class="card">
+  <h1>Удалить проект?</h1>
+  <p>Проект «<b>@Model.Name</b>» будет удалён вместе со всеми статьями (<b>@Model.Count</b> шт.). Действие необратимо.</p>
+  <form method="post">
+    <button class="danger" type="submit">Да, удалить</button>
+    <a class="btn secondary" asp-page="Details" asp-route-id="@Model.Id">Отмена</a>
+  </form>
+</div>

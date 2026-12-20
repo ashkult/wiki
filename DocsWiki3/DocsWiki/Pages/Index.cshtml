@@ -1,0 +1,25 @@
+@page
+@model DocsWiki.Pages.IndexModel
+@{ ViewData["Title"] = "Проекты"; }
+<div class="head">
+  <h1>Проекты</h1>
+  @if (User.CanEdit()) { <a class="btn" asp-page="/Projects/Edit">Новый проект</a> }
+</div>
+@if (Model.Projects.Count == 0)
+{
+  <p class="muted">Проектов пока нет.</p>
+}
+else
+{
+  <table>
+    <tr><th>Название</th><th>Описание</th><th>Статей</th></tr>
+    @foreach (var p in Model.Projects)
+    {
+      <tr>
+        <td><a asp-page="/Projects/Details" asp-route-id="@p.Id">@p.Name</a></td>
+        <td>@p.Description</td>
+        <td>@p.Count</td>
+      </tr>
+    }
+  </table>
+}

@@ -1,0 +1,26 @@
+@model DocsWiki.ViewComponents.SidebarViewComponent.Vm
+<nav class="side-nav">
+  <a class="nav-item" href="/">Все проекты</a>
+  <div class="nav-title">Проекты</div>
+  @foreach (var p in Model.Projects)
+  {
+    var cur = p.Id == Model.ProjectId;
+    <a class="nav-item proj @(cur ? "active" : "")" href="/Projects/Details/@p.Id"><span class="caret">@(cur ? "▾" : "▸")</span> @p.Name <span class="count">@p.Count</span></a>
+    @if (cur)
+    {
+      <div class="nav-sub">
+        @foreach (var a in Model.Articles)
+        {
+          <a class="nav-item art @(a.Id == Model.ArticleId ? "active" : "")" href="/articles/@a.Id">@a.Title</a>
+        }
+        @if (Model.More) { <a class="nav-item more" href="/Projects/Details/@p.Id">Все статьи (@p.Count)…</a> }
+        @if (User.CanEdit()) { <a class="nav-item add" href="/articles/edit?projectId=@p.Id">＋ Новая статья</a> }
+      </div>
+    }
+  }
+  @if (User.IsInRole("Admin"))
+  {
+    <div class="nav-title">Администрирование</div>
+    <a class="nav-item" href="/Admin/Users">Пользователи</a>
+  }
+</nav>

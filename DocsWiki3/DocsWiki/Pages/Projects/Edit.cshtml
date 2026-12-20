@@ -1,0 +1,19 @@
+@page "{id:int?}"
+@model DocsWiki.Pages.Projects.EditModel
+@{
+  ViewData["Title"] = Model.Id == null ? "Новый проект" : "Изменение проекта";
+  if (Model.Id != null) ViewData["ProjectId"] = Model.Id;
+  ViewData["Crumbs"] = new List<Crumb> { new("Проекты", "/"), new((string)ViewData["Title"]!, null) };
+}
+<h1>@ViewData["Title"]</h1>
+<form method="post" class="narrow">
+  <partial name="_Errors" />
+  <label>Название</label>
+  <input type="text" name="Name" value="@Model.Name" />
+  <label>Описание (до 2000 символов)</label>
+  <textarea name="Description" rows="6" data-autogrow>@Model.Description</textarea>
+  <p>
+    <button type="submit">Сохранить</button>
+    <a class="btn secondary" href="@(Model.Id == null ? "/" : "/Projects/Details/" + Model.Id)">Отмена</a>
+  </p>
+</form>

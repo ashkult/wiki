@@ -1,0 +1,101 @@
+@page "{id:int}"
+@model DocsWiki.Pages.Projects.DetailsModel
+@{
+  ViewData["Title"] = Model.Project!.Name;
+  ViewData["ProjectId"] = Model.Project.Id;
+  ViewData["Crumbs"] = new List<Crumb> { new("Проекты", "/"), new(Model.Project.Name, null) };
+  var editor = User.CanEdit();
+  string NextDir(string col) => Model.Sort == col && Model.Dir == "asc" ? "desc" : "asc";
+  string Arrow(string col) => Model.Sort == col ? (Model.Dir == "asc" ? " ▲" : " ▼") : "";
+}
+<div class="head">
+  <h1>@Model.Project.Name</h1>
+  @if (editor)
+  {
+    <a class="btn" asp-page="/Articles/Edit" asp-route-projectId="@Model.Project.Id">Новая статья</a>
+    <a class="btn secondary" asp-page="Edit" asp-route-id="@Model.Project.Id">Изменить проект</a>
+    <a class="btn danger" asp-page="Delete" asp-route-id="@Model.Project.Id">Удалить проект</a>
+  }
+</div>
+<p>@Model.Project.Description</p>
+
+<form method="get" class="search">
+  <input name="q" value="@Model.Q" placeholder="Поиск по заголовку и тексту" />
+  <input type="hidden" name="sort" value="@Model.Sort" />
+  <input type="hidden" name="dir" value="@Model.Dir" />
+  <button type="submit">Найти</button>
+  @if (!string.IsNullOrWhiteSpace(Model.Q)) { <a class="btn secondary" asp-page="Details" asp-route-id="@Model.Project.Id">Сбросить</a> }
+</form>
+
+@if (Model.ArticleCount == 0)
+{
+  <p class="muted">В проекте пока нет статей.</p>
+  @if (editor) { <a class="btn" asp-page="/Articles/Edit" asp-route-projectId="@Model.Project.Id">Создать статью</a> }
+}
+else if (Model.Total == 0)
+{
+  <p class="muted">По запросу «@Model.Q» ничего не найдено.</p>
+}
+else
+{
+  <table>
+    <tr>
+      <th><a href="@Url.Page("Details", new { id = Model.Project.Id, q = Model.Q, sort = "title", dir = NextDir("title") })">Заголовок@Arrow("title")</a></th>
+      <th><a href="@Url.Page("Details", new { id = Model.Project.Id, q = Model.Q, sort = "date", dir = NextDir("date") })">Изменена@Arrow("date")</a></th>
+    </tr>
+    @foreach (var a in Model.Items)
+    {
+      <tr>
+        <td><a href="/articles/@a.Id">@a.Title</a></td>
+        <td>@Util.Fmt(a.UpdatedAt)</td>
+      </tr>
+    }
+  </table>
+  <div class="pager">
+    @for (var i = 1; i <= Model.Pages; i++)
+    {
+      if (i == Model.P) { <span class="cur">@i</span> }
+      else { <a href="@Url.Page("Details", new { id = Model.Project.Id, q = Model.Q, sort = Model.Sort, dir = Model.Dir, p = i })">@i</a> }
+    }
+  </div>
+  <p class="muted">Найдено: @Model.Total</p>
+}
+
+<h2 class="section">Файлы проекта</h2>
+@if (Model.UploadError != null) { <div class="errors" role="alert">@Model.UploadError</div> }
+@if (editor)
+{
+  <form method="post" enctype="multipart/form-data" asp-page-handler="Upload" asp-route-id="@Model.Project.Id" class="upload">
+    <input type="file" name="file" required />
+    <button type="submit">Загрузить</button>
+    <span class="muted">до 20 МБ: изображения, PDF, документы Office, текст, архивы</span>
+  </form>
+}
+@if (Model.Files.Count == 0)
+{
+  <p class="muted">Файлов пока нет.</p>
+}
+else
+{
+  <table>
+    <tr><th>Файл</th><th>Размер</th><th>Загружен</th><th>Кем</th>@if (editor) { <th></th> }</tr>
+    @foreach (var f in Model.Files)
+    {
+      <tr>
+        <td><a href="/files/@f.Id">@f.FileName</a></td>
+        <td>@Util.Size(f.Size)</td>
+        <td>@Util.Fmt(f.UploadedAt)</td>
+        <td>@f.Uploader</td>
+        @if (editor)
+        {
+          <td>
+            <form method="post" asp-page-handler="DeleteFile" asp-route-id="@Model.Project.Id" class="inline" data-confirm="Удалить файл «@f.FileName»? Ссылки на него в статьях перестанут работать.">
+              <input type="hidden" name="fileId" value="@f.Id" />
+              <button class="danger small">Удалить</button>
+            </form>
+          </td>
+        }
+      </tr>
+    }
+  </table>
+}

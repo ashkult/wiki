@@ -1,0 +1,38 @@
+@page "/articles/{id:int}"
+@model DocsWiki.Pages.Articles.ReadModel
+@if (Model.Article == null)
+{
+  ViewData["Title"] = "Статья не найдена";
+  <h1>Статья не найдена</h1>
+  <p class="muted">Возможно, она была удалена или адрес указан неверно.</p>
+  <p><a href="/">К списку проектов</a></p>
+}
+else
+{
+  var a = Model.Article;
+  ViewData["Title"] = a.Title;
+  ViewData["ProjectId"] = a.ProjectId;
+  ViewData["ArticleId"] = a.Id;
+  ViewData["Crumbs"] = new List<Crumb> { new("Проекты", "/"), new(a.ProjectName, "/Projects/Details/" + a.ProjectId), new(a.Title, null) };
+  var hasToc = Model.Toc.Count > 1;
+  <div class="head">
+    <h1>@a.Title</h1>
+    <a class="btn secondary" asp-page-handler="Download" asp-route-id="@a.Id">Скачать .md</a>
+    @if (User.CanEdit())
+    {
+      <a class="btn" href="/articles/edit/@a.Id">Изменить</a>
+      <a class="btn danger" href="/articles/@a.Id/delete">Удалить</a>
+    }
+  </div>
+  <div class="meta">Автор: @a.Author · Последний редактор: @a.LastEditor · Изменена: @Util.Fmt(a.UpdatedAt) · Версия @a.Version</div>
+  <div class="article-wrap @(hasToc ? "with-toc" : "")">
+    <div class="md">@Html.Raw(Model.Html)</div>
+    @if (hasToc)
+    {
+      <nav class="toc">
+        <div class="nav-title">Содержание</div>
+        @foreach (var t in Model.Toc) { <a class="@("l" + t.Level)" href="#@t.Id">@t.Text</a> }
+      </nav>
+    }
+  </div>
+}

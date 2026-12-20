@@ -1,0 +1,19 @@
+@page
+@model DocsWiki.Pages.Account.LoginModel
+@{ ViewData["Title"] = "Вход"; }
+<div class="card">
+  <h1>Вход</h1>
+  @if (Model.Error != null) { <div class="errors">@Model.Error</div> }
+  <form method="post" data-pwhash>
+    <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+    <label>Email</label><input type="email" name="Email" value="@Model.Email" autofocus />
+    <label>Пароль</label>
+    @* у видимого поля нет name: открытый пароль в запрос не попадает, уходит только хеш из скрытого поля *@
+    <input type="password" data-pw autocomplete="current-password" />
+    <input type="hidden" name="Password" data-pw-out />
+    <div class="errors" data-pw-error hidden></div>
+    <noscript><div class="errors">Для входа нужен JavaScript: пароль хешируется в браузере.</div></noscript>
+    <p><button type="submit">Войти</button></p>
+  </form>
+</div>
+@section Scripts { <script src="~/js/pwhash.js"></script> }

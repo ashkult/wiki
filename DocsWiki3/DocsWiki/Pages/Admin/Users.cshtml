@@ -1,0 +1,66 @@
+@page
+@model DocsWiki.Pages.Admin.UsersModel
+@{
+  ViewData["Title"] = "Пользователи";
+  ViewData["Crumbs"] = new List<Crumb> { new("Проекты", "/"), new("Пользователи", null) };
+}
+<h1>Пользователи</h1>
+<p class="muted">Читатель — только просмотр. Редактор — создание и изменение проектов, статей и файлов. Администратор — всё это плюс управление пользователями.</p>
+@if (Model.Flash != null) { <div class="ok">@Model.Flash</div> }
+@if (Model.FlashError != null) { <div class="errors" role="alert">@Model.FlashError</div> }
+
+<h2 class="section">Новый пользователь</h2>
+<form method="post" asp-page-handler="Create" class="row-forms" data-pwhash data-pwpolicy>
+  <input type="email" name="email" placeholder="Email" required autocomplete="off" />
+  <input type="password" data-pw placeholder="Пароль (8+, Aa, 1, !)" required autocomplete="new-password" />
+  <input type="hidden" name="password" data-pw-out />
+  <span class="pw-error" data-pw-error hidden></span>
+  <select name="role">
+    @foreach (var r in Roles.All) { <option value="@r" selected="@(r == Roles.Reader)">@Util.RoleName(r)</option> }
+  </select>
+  <button type="submit">Создать</button>
+</form>
+
+<h2 class="section">Все пользователи</h2>
+<table>
+  <tr><th>Email</th><th>Роль</th><th>Новый пароль</th><th>Состояние</th><th></th></tr>
+  @foreach (var u in Model.Rows)
+  {
+    <tr>
+      <td>@u.Email @if (u.IsMe) { <span class="muted">(вы)</span> }</td>
+      <td>
+        <form method="post" asp-page-handler="Role" class="row-forms">
+          <input type="hidden" name="id" value="@u.Id" />
+          <select name="role">
+            @foreach (var r in Roles.All) { <option value="@r" selected="@(r == u.Role)">@Util.RoleName(r)</option> }
+          </select>
+          <button class="small">Сменить</button>
+        </form>
+      </td>
+      <td>
+        <form method="post" asp-page-handler="Password" class="row-forms" data-pwhash data-pwpolicy data-email="@u.Email">
+          <input type="hidden" name="id" value="@u.Id" />
+          <input type="password" data-pw placeholder="Новый пароль" required autocomplete="new-password" />
+          <input type="hidden" name="password" data-pw-out />
+          <span class="pw-error" data-pw-error hidden></span>
+          <button class="small">Задать</button>
+        </form>
+      </td>
+      <td>@(u.Locked ? "заблокирован" : "активен")</td>
+      <td>
+        <div class="row-forms">
+          <form method="post" asp-page-handler="Block">
+            <input type="hidden" name="id" value="@u.Id" />
+            <input type="hidden" name="block" value="@((!u.Locked).ToString().ToLowerInvariant())" />
+            <button class="small secondary">@(u.Locked ? "Разблокировать" : "Заблокировать")</button>
+          </form>
+          <form method="post" asp-page-handler="Delete" data-confirm="Удалить пользователя @u.Email?">
+            <input type="hidden" name="id" value="@u.Id" />
+            <button class="danger small">Удалить</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+  }
+</table>
+@section Scripts { <script src="~/js/pwhash.js"></script> }

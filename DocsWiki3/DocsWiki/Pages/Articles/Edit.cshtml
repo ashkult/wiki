@@ -1,0 +1,44 @@
+@page "/articles/edit/{id:int?}"
+@model DocsWiki.Pages.Articles.EditModel
+@{
+  ViewData["Title"] = Model.Id == null ? "Новая статья" : "Редактирование статьи";
+  ViewData["ProjectId"] = Model.ProjectId;
+  ViewData["ArticleId"] = Model.Id;
+  ViewData["Crumbs"] = new List<Crumb> { new("Проекты", "/"), new(Model.ProjectName, "/Projects/Details/" + Model.ProjectId), new((string)ViewData["Title"]!, null) };
+}
+<h1>@ViewData["Title"]</h1>
+<form method="post" id="editor-form" data-failed="@(Model.Failed ? "1" : "0")">
+  <input type="hidden" name="ProjectId" value="@Model.ProjectId" />
+  <input type="hidden" name="Version" value="@Model.Version" />
+  <partial name="_Errors" />
+  @if (Model.Conflict && Model.Id != null)
+  {
+    <p><a href="/articles/edit/@Model.Id">Обновить данные</a> (сначала скопируйте свой текст из поля ниже).</p>
+  }
+  <label>Заголовок</label>
+  <input type="text" name="Title" value="@Model.Title" />
+  <label>Текст статьи (Markdown)</label>
+  <div class="toolbar">
+    <button type="button" data-act="bold" title="Жирный"><b>B</b></button>
+    <button type="button" data-act="italic" title="Курсив"><i>I</i></button>
+    <button type="button" data-act="h2" title="Заголовок">H</button>
+    <button type="button" data-act="ul" title="Маркированный список">• Список</button>
+    <button type="button" data-act="link" title="Ссылка">Ссылка</button>
+    <button type="button" data-act="code" title="Код">&lt;/&gt;</button>
+    <span class="sep"></span>
+    <button type="button" id="attach" title="Загрузить файл или изображение (можно перетащить в поле или вставить из буфера)">📎 Файл</button>
+    <input type="file" id="file" hidden />
+    <span id="upload-status" class="muted"></span>
+  </div>
+  <div class="split">
+    <textarea id="md" name="Content" spellcheck="false" data-autogrow>
+@Model.Content</textarea>
+    <div id="preview" class="md"></div>
+  </div>
+  <p>
+    <button type="submit">Сохранить</button>
+    <a id="cancel" class="btn secondary" href="@(Model.Id == null ? "/Projects/Details/" + Model.ProjectId : "/articles/" + Model.Id)">Отмена</a>
+    <span id="dirty" class="warn" hidden>● Есть несохранённые изменения</span>
+  </p>
+</form>
+@section Scripts { <script src="~/js/editor.js"></script> }

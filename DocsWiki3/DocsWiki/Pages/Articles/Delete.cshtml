@@ -1,0 +1,11 @@
+@page "/articles/{id:int}/delete"
+@model DocsWiki.Pages.Articles.DeleteModel
+@{ ViewData["Title"] = "Удаление статьи"; }
+<div class="card">
+  <h1>Удалить статью?</h1>
+  <p>Статья «<b>@Model.Title</b>» будет удалена без возможности восстановления.</p>
+  <form method="post">
+    <button class="danger" type="submit">Да, удалить</button>
+    <a class="btn secondary" href="/articles/@Model.Id">Отмена</a>
+  </form>
+</div>
